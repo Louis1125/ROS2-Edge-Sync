@@ -13,11 +13,12 @@ jobs:
     steps:
       - name: Install dependencies
         run: |
-          apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+          apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             build-essential cmake python3-colcon-common-extensions \
             libboost-system-dev libssl-dev protobuf-compiler libprotobuf-dev \
-            libsqlite3-dev libgtest-dev \
-            && rm -rf /var/lib/apt/lists/*
+            libsqlite3-dev libgtest-dev
+          rm -rf /var/lib/apt/lists/*
       - uses: actions/checkout@v4
       - name: Build
         run: |
