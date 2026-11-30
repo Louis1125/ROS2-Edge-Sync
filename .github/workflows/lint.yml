@@ -13,14 +13,21 @@ jobs:
     container:
       image: osrf/ros:humble-desktop
     steps:
+      - uses: actions/checkout@v4
       - name: Install clang-format
         run: |
-          apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            clang-format && rm -rf /var/lib/apt/lists/*
-      - uses: actions/checkout@v4
+          apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends software-properties-common
+          add-apt-repository -y universe
+          apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends clang-format
+          rm -rf /var/lib/apt/lists/*
+          clang-format --version
       - name: Check formatting
         run: |
-          find src -name '*.hpp' -o -name '*.cpp' | xargs clang-format --dry-run --Werror
+          if [ -d src ]; then
+            find src -type f \( -name '*.hpp' -o -name '*.cpp' \) -print0 | xargs -0 -r clang-format --dry-run --Werror
+          fi
   helm-lint:
     runs-on: ubuntu-24.04
     steps:

@@ -11,7 +11,7 @@ namespace edge_sync::test_support {
 // Records log lines for assertions in tests. Thread-safe: log() may be called
 // from I/O threads while tests read the buffer.
 class CapturingLogger final : public edge_sync::base::Logger {
-public:
+   public:
     void log(edge_sync::base::LogLevel, const std::string& message) override {
         std::lock_guard lk(mu_);
         messages_.push_back(message);
@@ -20,7 +20,8 @@ public:
     [[nodiscard]] bool contains(const std::string& needle) const {
         std::lock_guard lk(mu_);
         for (const auto& m : messages_) {
-            if (m.find(needle) != std::string::npos) return true;
+            if (m.find(needle) != std::string::npos)
+                return true;
         }
         return false;
     }
@@ -30,7 +31,7 @@ public:
         return messages_.size();
     }
 
-private:
+   private:
     mutable std::mutex mu_;
     std::vector<std::string> messages_;
 };
